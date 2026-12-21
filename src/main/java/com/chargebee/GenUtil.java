@@ -1,7 +1,6 @@
 package com.chargebee;
 
 import com.chargebee.handlebar.Inflector;
-import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import org.apache.commons.lang3.ArrayUtils;
 
@@ -124,11 +123,11 @@ public class GenUtil {
     if (additionalProperties instanceof Boolean) {
       return (Boolean) additionalProperties;
     }
-    if (additionalProperties instanceof ObjectSchema) {
-      return ((ObjectSchema) additionalProperties).getBooleanSchemaValue();
-    }
     if (additionalProperties instanceof Schema<?>) {
-      return ((Schema<?>) additionalProperties).getBooleanSchemaValue();
+      // `additionalProperties: true|false` parses to a Schema carrying only booleanSchemaValue.
+      // A real schema object (no boolean value) still permits additional properties, so only
+      // an explicit `false` disables them. Unboxing a null booleanSchemaValue used to NPE here.
+      return !Boolean.FALSE.equals(((Schema<?>) additionalProperties).getBooleanSchemaValue());
     }
     return false;
   }
